@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Home - Online Bookstore</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <!-- Hero Banner -->
+        <div class="hero-banner">
+            <div class="hero-content-wrapper">
+                <div class="hero-text">
+                    <h1>Fall in Love with<br>Reading Again</h1>
+                    <p>Curated collection of bestsellers, classics, and hidden gems. Discover your next favorite book
+                        today.</p>
+                    <a href="/books" class="btn-hero">Shop Now</a>
+                </div>
+                <div class="hero-image-placeholder">
+                    <!-- Placeholder or dynamic image -->
+                </div>
+            </div>
+        </div>
+
+        <div class="page-container" style="flex-direction: column;">
+            <h2 class="section-title" style="font-size: 2rem; margin-bottom: 30px; font-weight: 700;">Featured Books
+            </h2>
+
+            <!-- Modern Book Grid -->
+            <div class="book-grid-modern grid-4-col" style="gap: 30px; width: 100%;">
+
+                <div class="book-card-modern" th:each="book : ${featuredBooks}">
+                    <div class="card-image-wrapper">
+                        <a th:href="@{'/books/' + ${book.id}}">
+                            <img th:src="${book.imageUrl}" alt="Book Cover" class="book-cover">
+                        </a>
+                        <!-- Wishlist Button -->
+                        <form th:action="@{/wishlist/add}" method="post" class="wishlist-form">
+                            <input type="hidden" name="bookId" th:value="${book.id}">
+                            <button type="submit" class="wishlist-btn">
+                                <i
+                                    th:class="${wishlistIds != null and wishlistIds.contains(book.id)} ? 'fas fa-heart' : 'far fa-heart'"></i>
+                            </button>
+                        </form>
+                    </div>
+                    <div class="card-details">
+                        <h3 class="card-title">
+                            <a th:href="@{'/books/' + ${book.id}}" th:text="${book.title}">Book Title</a>
+                        </h3>
+                        <div class="card-author" th:text="${book.author}">Author Name</div>
+
+                        <div class="card-rating">
+                            <i class="fas fa-star"></i>
+                            <span th:text="${book.rating}">4.5</span>
+                        </div>
+
+                        <div class="card-footer">
+                            <div class="card-price">
+                                <span class="current-price"
+                                    th:text="'$' + ${#numbers.formatDecimal(book.price, 0, 'COMMA', 2, 'POINT')}">$24.00</span>
+                            </div>
+                            <form th:action="@{/cart/add}" method="post" style="width: 100%;" class="cart-form">
+                                <input type="hidden" name="bookId" th:value="${book.id}">
+                                <input type="hidden" name="quantity" value="1">
+                                <button type="submit" class="btn-add-cart-modern">
+                                    <i class="fas fa-shopping-cart"></i> Add
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Books on Sale Section -->
+            <div class="books-on-sale-section" style="margin-top: 80px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                    <h2 class="section-title" style="font-size: 2rem; font-weight: 700;">Books on Sale</h2>
+                </div>
+
+                <div style="position: relative;">
+                    <!-- Navigation Overlay Buttons -->
+                    <i id="sale-prev" class="fas fa-arrow-left"
+                        style="position: absolute; top: 50%; left: 10px; transform: translateY(-50%); z-index: 10; width: 40px; height: 40px; background: rgba(255, 255, 255, 0.9); border-radius: 50%; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; justify-content: center; align-items: center; color: #333; cursor: pointer; transition: all 0.3s ease;"></i>
+
+                    <div id="sale-book-container" class="book-grid-modern"
+                        style="display: flex; gap: 30px; width: 100%; overflow-x: auto; scroll-behavior: smooth; padding-bottom: 20px; scrollbar-width: none;">
+                        <!-- Filter for sale books (mocking by reversing list or checking listPrice > price) -->
+                        <div class="book-card-modern" th:each="book : ${featuredBooks}"
+                            th:if="${book.listPrice > book.price}" style="flex: 0 0 280px; min-width: 280px;">
+                            <div class="card-image-wrapper">
+                                <!-- Sale Badge -->
+                                <div class="badge-sale"
+                                    th:text="${#numbers.formatInteger((1 - book.price / book.listPrice) * 100, 0) + '%'}">
+                                    30%</div>
+
+                                <a th:href="@{'/books/' + ${book.id}}">
+                                    <img th:src="${book.imageUrl}" alt="Book Cover" class="book-cover">
+                                </a>
+                            </div>
+                            <div class="card-details">
+                                <h3 class="card-title">
+                                    <a th:href="@{'/books/' + ${book.id}}" th:text="${book.title}">Book Title</a>
+                                </h3>
+                                <div class="card-author" th:text="${book.category.name}">Genre</div>
+
+                                <div class="card-rating">
+                                    <i class="fas fa-star" style="color: #FF754C;"></i>
+                                    <span th:text="${book.rating}">4.7</span>
+                                </div>
+
+                                <div class="card-footer">
+                                    <div class="card-price">
+                                        <span class="current-price"
+                                            th:text="'$' + ${#numbers.formatDecimal(book.price, 0, 'COMMA', 2, 'POINT')}">$45.4</span>
+                                        <span
+                                            style="text-decoration: line-through; color: #ccc; font-size: 0.9rem; margin-left: 5px;"
+                                            th:text="'$' + ${#numbers.formatDecimal(book.listPrice, 0, 'COMMA', 2, 'POINT')}">$98.4</span>
+                                    </div>
+                                    <form action="/cart/add" method="post" style="width: 100%;" class="cart-form">
+                                        <input type="hidden" name="bookId" th:value="${book.id}">
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" class="btn-add-cart-modern">
+                                            <i class="fas fa-shopping-cart"></i> Add
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <i id="sale-next" class="fas fa-arrow-right"
+                        style="position: absolute; top: 50%; right: 10px; transform: translateY(-50%); z-index: 10; width: 40px; height: 40px; background: rgba(255, 255, 255, 0.9); border-radius: 50%; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; justify-content: center; align-items: center; color: #6C5DD3; cursor: pointer; transition: all 0.3s ease;"></i>
+                </div>
+            </div>
+
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    const container = document.getElementById('sale-book-container');
+                    const prevBtn = document.getElementById('sale-prev');
+                    const nextBtn = document.getElementById('sale-next');
+                    const scrollAmount = 310; // card width + gap
+
+                    prevBtn.addEventListener('click', () => {
+                        container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+                    });
+
+                    nextBtn.addEventListener('click', () => {
+                        container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+                    });
+                });
+            </script>
+
+            <!-- Features Section -->
+            <div class="features-section">
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+                    <div class="feature-text">
+                        <h4>Quick Delivery</h4>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+                    <div class="feature-text">
+                        <h4>Secure Payment</h4>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-thumbs-up"></i></div>
+                    <div class="feature-text">
+                        <h4>Best Quality</h4>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-star"></i></div>
+                    <div class="feature-text">
+                        <h4>Return Guarantee</h4>
+                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 60px;">
+                <a href="/books" class="btn-hero"
+                    style="background: white; color: #11142D; border: 1px solid #eee; padding: 12px 30px;">View All
+                    Books</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

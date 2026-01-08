@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Your Account</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div style="max-width: 800px; margin: 40px auto; padding: 20px;">
+            <h1 style="font-size: 28px; font-weight: normal; margin-bottom: 20px;">Your Account</h1>
+
+            <div class="checkout-container"
+                style="background: #fff; padding: 30px; border-radius: 8px; border: 1px solid #ddd;">
+                <h2 class="step-title"
+                    style="border-bottom: 2px solid #f0f0f0; padding-bottom: 15px; margin-bottom: 30px;">Login &
+                    Security</h2>
+
+                <div style="display: flex; gap: 40px; align-items: flex-start;">
+                    <!-- Avatar Column -->
+                    <div style="flex: 0 0 120px; text-align: center;">
+                        <img th:src="@{${currentUser.profileImage != null ? currentUser.profileImage : 'https://ui-avatars.com/api/?background=6C5DD3&color=fff&size=128&name=' + currentUser.username}}"
+                            style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 15px;">
+                        <div style="font-weight: 700; color: #11142D; font-size: 1.1rem;"
+                            th:text="${currentUser.username}">User Name</div>
+                        <div style="color: #808191; font-size: 0.9rem;"
+                            th:text="${currentUser.role != null ? currentUser.role : 'Member'}">Member</div>
+                    </div>
+
+                    <!-- Details Column -->
+                    <div style="flex: 1;">
+                        <div class="profile-details-grid"
+                            style="display: grid; grid-template-columns: 120px 1fr; gap: 15px 10px; align-items: center;">
+
+                            <div style="font-weight: 600; color: #808191;">Name</div>
+                            <div style="font-weight: 500; color: #11142D;" th:text="${currentUser.username}">User Name
+                            </div>
+
+                            <div style="font-weight: 600; color: #808191;">Email</div>
+                            <div style="font-weight: 500; color: #11142D;"
+                                th:text="${currentUser.email ?: 'Not provided'}">user@example.com</div>
+
+                            <div style="font-weight: 600; color: #808191;">Password</div>
+                            <div style="font-weight: 500; color: #11142D; letter-spacing: 2px;">••••••••</div>
+                        </div>
+
+                        <div style="margin-top: 40px; display: flex; justify-content: flex-end;">
+                            <a href="/profile/edit" class="auth-btn-primary"
+                                style="display: inline-flex; align-items: center; width: auto; padding: 0 25px; text-decoration: none; line-height: 40px; border-radius: 8px; gap: 8px;">
+                                <i class="fas fa-edit"></i> Edit Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

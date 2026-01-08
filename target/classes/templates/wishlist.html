@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>My Wishlist</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <div style="max-width: 1400px; margin: 0 auto; padding: 0 40px;">
+                <a href="/">Home</a> <span>/</span> My Wishlist
+            </div>
+        </div>
+
+        <div class="page-container">
+            <div class="main-content">
+                <div class="content-header">
+                    <h1>My Wishlist</h1>
+                    <div style="color: #808191; font-weight: 500;" th:if="${!#lists.isEmpty(wishlistItems)}">
+                        <span th:text="${#lists.size(wishlistItems)}">0</span> items saved
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div th:if="${#lists.isEmpty(wishlistItems)}" class="wishlist-empty-state">
+                    <div class="wishlist-empty-icon">
+                        <i class="far fa-heart"></i>
+                    </div>
+                    <h2 style="color: #11142D; margin-bottom: 10px;">Your wishlist is empty</h2>
+                    <p style="color: #808191; margin-bottom: 30px;">Seems like you haven't found your favorite books
+                        yet.</p>
+                    <a href="/books" class="btn-hero" style="text-decoration: none;">Explore Books</a>
+                </div>
+
+                <!-- Wishlist Grid -->
+                <div th:if="${!#lists.isEmpty(wishlistItems)}" class="book-grid-modern grid-6-col">
+
+                    <div th:each="item : ${wishlistItems}" class="book-card-modern">
+
+                        <!-- Remove Button (Top Right) -->
+                        <div class="wishlist-remove-btn">
+                            <form th:action="@{/wishlist/remove}" method="post">
+                                <input type="hidden" name="bookId" th:value="${item.book.id}">
+                                <button type="submit" class="wishlist-btn remove" title="Remove from Wishlist">
+                                    <i class="far fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Image -->
+                        <div class="card-image-wrapper">
+                            <a th:href="@{'/books/' + ${item.book.id}}">
+                                <img th:src="${item.book.imageUrl}" th:alt="${item.book.title}">
+                            </a>
+                        </div>
+
+                        <!-- Content -->
+                        <div class="card-details">
+                            <div class="card-meta">
+                                <span class="genre"
+                                    th:text="${item.book.category != null ? item.book.category.name : 'Book'}">Category</span>
+                            </div>
+
+                            <a th:href="@{'/books/' + ${item.book.id}}" style="text-decoration: none;">
+                                <h3 th:text="${item.book.title}">Book Title</h3>
+                            </a>
+
+                            <div style="font-size: 0.9rem; color: #808191; margin-bottom: 10px;"
+                                th:text="${item.book.author}">Author Name</div>
+
+                            <div class="card-price">
+                                <div class="price-row">
+                                    <span class="price"
+                                        th:text="'$' + ${#numbers.formatDecimal(item.book.price, 0, 'COMMA', 2, 'POINT')}">$19.99</span>
+                                </div>
+                            </div>
+
+                            <!-- Add to Cart (Full Width) -->
+                            <form th:action="@{/cart/add}" method="post" style="margin-top: 15px;">
+                                <input type="hidden" name="bookId" th:value="${item.book.id}">
+                                <button type="submit" class="btn-add-cart-modern">
+                                    <i class="fas fa-shopping-cart"></i> Add to Cart
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Spacing for footer -->
+        <div style="height: 100px;"></div>
+    </div>
+</body>
+
+</html>

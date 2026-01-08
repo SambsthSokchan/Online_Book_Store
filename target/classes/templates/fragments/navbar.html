@@ -1,0 +1,93 @@
+<nav class="navbar" th:fragment="navbar" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+    <div class="navbar-container">
+        <!-- Brand -->
+        <a href="/" class="navbar-brand">
+            <div class="brand-logo">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <div class="brand-text">
+                <span class="brand-name">SBSCBook</span>
+                <span class="brand-subtitle">Book Store Website</span>
+            </div>
+        </a>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <button class="btn-menus" id="btnMenus">
+                <i class="fas fa-th-large"></i>
+                <span style="margin-left: 8px;">Menus</span>
+                <i class="fas fa-chevron-down" style="margin-left: auto; font-size: 0.8rem;"></i>
+            </button>
+            <!-- Dropdown Menu -->
+            <div class="menus-dropdown" id="menusDropdown">
+                <ul id="menusList">
+                    <!-- Categories will be loaded dynamically via JS -->
+                    <li><a href="/books">Browse All</a></li>
+                </ul>
+            </div>
+            <div class="search-bar">
+                <form action="/books" method="get">
+                    <input type="text" name="q" placeholder="Search over 30 million book titles" th:value="${query}">
+                    <button type="submit"><i class="fas fa-search"></i></button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right Icons -->
+        <div class="nav-icons">
+
+            <!-- ADMIN LINK -->
+            <a href="/admin" class="icon-btn" sec:authorize="hasRole('ADMIN')" title="Admin Dashboard">
+                <i class="fas fa-cog"></i>
+            </a>
+
+            <!-- Wishlist -->
+            <a href="/wishlist" class="icon-btn">
+                <i class="far fa-heart"></i>
+                <span class="badge" th:if="${wishlistCount != null and wishlistCount > 0}"
+                    th:text="${wishlistCount}">0</span>
+            </a>
+
+            <!-- Cart -->
+            <a href="/cart" class="icon-btn">
+                <i class="fas fa-shopping-cart"></i>
+                <span class="badge" th:if="${cartCount != null and cartCount > 0}" th:text="${cartCount}">0</span>
+            </a>
+
+            <!-- LOGIN LINK (Anonymous) -->
+            <a href="/login" class="auth-link" sec:authorize="!isAuthenticated()">Sign In</a>
+
+            <!-- User Profile (Authenticated) -->
+            <div class="user-dropdown-container" style="position: relative;" sec:authorize="isAuthenticated()">
+                <a href="javascript:void(0)" class="user-avatar-link" id="btnUser">
+                    <!-- Placeholder avatar -->
+                    <img th:src="@{${currentUser != null && currentUser.profileImage != null ? currentUser.profileImage : 'https://ui-avatars.com/api/?background=6C5DD3&color=fff&name=' + #authentication.name}}"
+                        alt="User" class="user-avatar">
+                </a>
+                <!-- User Dropdown -->
+                <div class="user-dropdown" id="userDropdown">
+                    <ul>
+                        <li><span style="padding: 10px 20px; font-weight: bold; color: #6C5DD3;">Hi, <span
+                                    sec:authentication="name">User</span></span></li>
+                        <li><a href="/admin" sec:authorize="hasRole('ADMIN')"><i class="fas fa-tachometer-alt"></i>
+                                Dashboard</a></li>
+                        <li><a href="/profile"><i class="far fa-user"></i> My Profile</a></li>
+                        <li><a href="/orders"><i class="fas fa-box"></i> My Orders</a></li>
+                        <li>
+                            <form th:action="@{/logout}" method="post" style="display: block;">
+                                <button type="submit" class="dropdown-item-btn"><i class="fas fa-sign-out-alt"></i>
+                                    Logout</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Language/Settings (Visual) -->
+            <div class="lang-selector">
+                <span>EN</span>
+                <i class="fas fa-chevron-down"></i>
+            </div>
+        </div>
+    </div>
+</nav>

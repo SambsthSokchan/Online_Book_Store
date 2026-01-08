@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Categories</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <h1 style="margin-bottom: 30px; font-weight: bold; text-align: center;">Explore by Category</h1>
+        <div class="book-grid">
+            <!-- Category Cards -->
+            <div class="book-card" th:each="category : ${categories}" style="cursor: pointer;"
+                th:onclick="'window.location.href=\'/categories/' + ${category.id} + '\''">
+
+                <div class="book-info" style="align-items: center; justify-content: center; height: 100%;">
+                    <h2 class="book-title" th:text="${category.name}" style="font-size: 1.5rem; margin-bottom: 10px;">
+                        Category Name</h2>
+                    <p style="color: #666;"
+                        th:text="${category.books != null ? category.books.size() + ' Books' : '0 Books'}">5 Books</p>
+                    <button class="btn-add-cart" style="margin-top: 20px;">View Books</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

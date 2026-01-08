@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Edit Profile</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div style="max-width: 600px; margin: 40px auto; padding: 0 20px;">
+            <div class="checkout-container"
+                style="background: #fff; padding: 30px; border-radius: 8px; border: 1px solid #ddd;">
+                <h2 class="step-title" style="margin-bottom: 20px;">Edit Your Profile</h2>
+
+                <form action="/profile/update" method="post" enctype="multipart/form-data">
+                    <div style="display: flex; gap: 40px; align-items: flex-start;">
+                        <!-- Left Column: Avatar -->
+                        <div style="flex: 0 0 160px; text-align: center; padding-top: 10px;">
+                            <div style="position: relative; display: inline-block; cursor: pointer;">
+                                <img th:src="@{${user.profileImage != null ? user.profileImage : 'https://ui-avatars.com/api/?background=6C5DD3&color=fff&size=128&name=' + user.username}}"
+                                    style="width: 140px; height: 140px; border-radius: 50%; object-fit: cover; box-shadow: 0 10px 25px rgba(0,0,0,0.1);"
+                                    id="avatarPreview" onclick="document.getElementById('profileImage').click()">
+
+                                <label for="profileImage" style="position: absolute; bottom: 5px; right: 5px; 
+                                           width: 40px; height: 40px; 
+                                           background-color: #FF754C; 
+                                           border-radius: 50%; 
+                                           display: flex; align-items: center; justify-content: center; 
+                                           border: 3px solid #fff; 
+                                           cursor: pointer; 
+                                           box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+                                           transition: transform 0.2s;">
+                                    <i class="fas fa-camera" style="color: white; font-size: 1rem;"></i>
+                                </label>
+
+                                <input type="file" id="profileImage" name="profileImage" accept="image/*"
+                                    style="display: none;" onchange="previewImage(this)">
+                            </div>
+                            <div style="margin-top: 15px; color: #808191; font-size: 0.9rem;">Click to change photo
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Form Fields -->
+                        <div style="flex: 1;">
+                            <div style="margin-bottom: 20px;">
+                                <label for="username"
+                                    style="display: block; font-weight: 700; margin-bottom: 8px; color: #11142D;">Your
+                                    Name</label>
+                                <input type="text" id="username" name="username" th:value="${user.username}"
+                                    class="form-control" required
+                                    style="width: 100%; padding: 12px 15px; border: 2px solid #E4E4E4; border-radius: 10px; font-size: 1rem; color: #11142D; outline: none; transition: border-color 0.2s;">
+                            </div>
+
+                            <div style="margin-bottom: 20px;">
+                                <label for="email"
+                                    style="display: block; font-weight: 700; margin-bottom: 8px; color: #11142D;">Email
+                                    Address</label>
+                                <input type="email" id="email" name="email" th:value="${user.email}"
+                                    class="form-control" required
+                                    style="width: 100%; padding: 12px 15px; border: 2px solid #E4E4E4; border-radius: 10px; font-size: 1rem; color: #11142D; outline: none; transition: border-color 0.2s;">
+                            </div>
+
+                            <div style="margin-bottom: 30px;">
+                                <label for="password"
+                                    style="display: block; font-weight: 700; margin-bottom: 8px; color: #11142D;">New
+                                    Password</label>
+                                <input type="password" id="password" name="password" class="form-control"
+                                    placeholder="Leave blank to keep current password"
+                                    style="width: 100%; padding: 12px 15px; border: 2px solid #E4E4E4; border-radius: 10px; font-size: 1rem; color: #11142D; outline: none; transition: border-color 0.2s;">
+                            </div>
+
+                            <div style="display: flex; gap: 15px; align-items: center; justify-content: flex-end;">
+                                <a href="/profile"
+                                    style="color: #808191; text-decoration: none; font-weight: 600; padding: 10px 20px;">Cancel</a>
+                                <button type="submit" class="auth-btn-primary"
+                                    style="width: auto; padding: 12px 30px; border-radius: 10px; font-size: 1rem; box-shadow: 0 10px 20px rgba(108, 93, 211, 0.2);">Save
+                                    Changes</button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+
+                <script>
+                    function previewImage(input) {
+                        if (input.files && input.files[0]) {
+                            var reader = new FileReader();
+                            reader.onload = function (e) {
+                                document.getElementById('avatarPreview').src = e.target.result;
+                            }
+                            reader.readAsDataURL(input.files[0]);
+                        }
+                    }
+                </script>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

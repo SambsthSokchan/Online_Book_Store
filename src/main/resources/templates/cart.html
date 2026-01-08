@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Shopping Cart</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <div style="max-width: 1400px; margin: 0 auto; padding: 0 40px;">
+                <a href="/">Home</a> <span>/</span> Shopping Cart
+            </div>
+        </div>
+
+        <div class="page-container">
+            <div class="main-content">
+
+                <!-- Header with Checkout Action -->
+                <div class="content-header" style="align-items: flex-end; margin-bottom: 20px;">
+                    <div>
+                        <h1>Shopping Cart</h1>
+                        <div style="color: #808191; font-weight: 500;" th:if="${!#lists.isEmpty(cartItems)}">
+                            <span th:text="${cartCount}">0</span> items in cart
+                        </div>
+                    </div>
+
+                    <!-- Top Summary Action -->
+                    <div th:if="${!#lists.isEmpty(cartItems)}" style="display: flex; align-items: center; gap: 20px;">
+                        <div style="text-align: right;">
+                            <div style="font-size: 0.9rem; color: #808191;">Total:</div>
+                            <div style="font-size: 1.5rem; font-weight: 800; color: #11142D;"
+                                th:text="'$' + ${#numbers.formatDecimal(total, 0, 'COMMA', 2, 'POINT')}">$0.00</div>
+                        </div>
+                        <a href="/checkout" class="btn-hero"
+                            style="text-decoration: none; padding: 12px 30px; font-size: 1rem;">
+                            Checkout <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div th:if="${#lists.isEmpty(cartItems)}" class="cart-empty-state">
+                    <div class="wishlist-empty-icon" style="color: #6C5DD3;">
+                        <i class="fas fa-shopping-basket"></i>
+                    </div>
+                    <h2 style="color: #11142D; margin-bottom: 15px;">Your cart is empty</h2>
+                    <p style="color: #808191; margin-bottom: 30px;">Looks like you haven't added any books yet.</p>
+                    <a href="/books" class="btn-hero" style="text-decoration: none;">Start Shopping</a>
+                </div>
+
+                <!-- Grid Layout (6 Columns) -->
+                <div th:if="${!#lists.isEmpty(cartItems)}" class="book-grid-modern grid-6-col">
+                    <div th:each="item : ${cartItems}" class="book-card-modern">
+
+                        <!-- Remove (Top Right) -->
+                        <div class="wishlist-form">
+                            <form th:action="@{/cart/remove}" method="post">
+                                <input type="hidden" name="bookId" th:value="${item.book.id}">
+                                <button type="submit" class="wishlist-btn remove" title="Remove">
+                                    <i class="far fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Image -->
+                        <div class="card-image-wrapper">
+                            <a th:href="@{'/books/' + ${item.book.id}}">
+                                <img th:src="${item.book.imageUrl}" th:alt="${item.book.title}">
+                            </a>
+                        </div>
+
+                        <!-- Details -->
+                        <div class="card-details">
+                            <h3><a th:href="@{'/books/' + ${item.book.id}}" th:text="${item.book.title}"
+                                    style="text-decoration: none; color: inherit;">Book Title</a></h3>
+
+                            <div class="card-meta">
+                                <span class="genre"
+                                    th:text="${item.book.category != null ? item.book.category.name : 'Book'}">Category</span>
+                            </div>
+
+                            <div class="card-price" style="margin-bottom: 10px;">
+                                <!-- Unit Price -->
+                                <div style="font-size: 0.85rem; color: #808191; font-weight: normal;">
+                                    <span
+                                        th:text="'$' + ${#numbers.formatDecimal(item.book.price, 0, 'COMMA', 2, 'POINT')}">$10.00</span>
+                                    x <span th:text="${item.quantity}">1</span>
+                                </div>
+                                <!-- Total Item Price -->
+                                <div class="price-row">
+                                    <span class="price"
+                                        th:text="'$' + ${#numbers.formatDecimal(item.book.price * item.quantity, 0, 'COMMA', 2, 'POINT')}">$19.99</span>
+                                </div>
+                            </div>
+
+                            <!-- Qty Controls -->
+                            <div class="qty-control-group"
+                                style="justify-content: center; margin-bottom: 15px; width: 100%;">
+                                <form th:action="@{/cart/update}" method="post" style="margin: 0;">
+                                    <input type="hidden" name="bookId" th:value="${item.book.id}">
+                                    <input type="hidden" name="action" value="decrease">
+                                    <button type="submit" class="qty-btn" style="width: 24px; height: 24px;">-</button>
+                                </form>
+
+                                <input type="text" th:value="${item.quantity}" readonly class="qty-display"
+                                    style="width: 30px; font-size: 0.9rem;">
+
+                                <form th:action="@{/cart/update}" method="post" style="margin: 0;">
+                                    <input type="hidden" name="bookId" th:value="${item.book.id}">
+                                    <input type="hidden" name="action" value="increase">
+                                    <button type="submit" class="qty-btn" style="width: 24px; height: 24px;">+</button>
+                                </form>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Spacing -->
+        <div style="height: 100px;"></div>
+    </div>
+</body>
+
+</html>

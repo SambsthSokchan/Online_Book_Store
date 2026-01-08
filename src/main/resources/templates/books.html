@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Browse Books</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="page-container" style="flex-direction: column;">
+            <!-- Breadcrumb -->
+            <div class="breadcrumb" style="width: 100%;">
+                <a href="/">Home</a> / Books
+            </div>
+
+            <div style="display: flex; gap: 40px; width: 100%;">
+                <!-- Sidebar -->
+                <aside class="filter-sidebar">
+                    <h2 class="sidebar-title">Filter Option</h2>
+
+                    <form action="/books" method="get" id="filterForm">
+                        <!-- Preserve existing search query -->
+                        <input type="hidden" name="q" th:value="${query}" th:if="${query}">
+                        <input type="hidden" name="sort" id="sortInput" th:value="${sort}">
+
+                        <!-- Editor Picks (Collapsible Mockup) -->
+                        <div class="filter-group">
+                            <div class="filter-header">
+                                <span>Editor Picks</span>
+                                <i class="fas fa-chevron-up"></i>
+                            </div>
+                            <ul class="filter-list" style="display: block;">
+                                <li><a href="#" class="active-filter">- Best Sales (105)</a></li>
+                                <li><a href="#">+ Most Commented (21)</a></li>
+                                <li><a href="#">+ Newest Books (32)</a></li>
+                                <li><a href="#">+ Featured (129)</a></li>
+                                <li><a href="#">+ Best Books (44)</a></li>
+                            </ul>
+                        </div>
+
+                        <!-- Shop by Category -->
+                        <div class="filter-group">
+                            <div class="filter-header">
+                                <span>Shop by Category</span>
+                                <i class="fas fa-chevron-up"></i>
+                            </div>
+                            <div class="category-list">
+                                <div class="checkbox-item" th:each="cat : ${categories}">
+                                    <input type="checkbox" name="categoryIds" th:value="${cat.id}"
+                                        th:id="'cat-' + ${cat.id}"
+                                        th:checked="${selectedCategoryIds != null and selectedCategoryIds.contains(cat.id)}">
+                                    <label th:for="'cat-' + ${cat.id}" th:text="${cat.name}">Action</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Price Range -->
+                        <div class="filter-group">
+                            <div class="filter-header">
+                                <span>Price Range</span>
+                                <i class="fas fa-chevron-up"></i>
+                            </div>
+                            <div class="price-slider-container">
+                                <div class="range-slider">
+                                    <div class="slider-track"></div>
+                                    <input type="range" min="0" max="500" value="0" id="slider-1" oninput="slideOne()">
+                                    <input type="range" min="0" max="500" value="500" id="slider-2"
+                                        oninput="slideTwo()">
+                                </div>
+                                <div class="price-inputs">
+                                    <div class="price-box">
+                                        $ <input type="number" name="minPrice" id="range1" min="0" max="500"
+                                            placeholder="0" th:value="${minPrice}">
+                                    </div>
+                                    <div class="price-box">
+                                        $ <input type="number" name="maxPrice" id="range2" min="0" max="500"
+                                            placeholder="500" th:value="${maxPrice}">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-refine">Refine Search</button>
+                        <a href="/books" class="btn-reset">Reset Filter</a>
+                    </form>
+                </aside>
+
+                <!-- Main Content -->
+                <main class="main-content">
+                    <div class="content-header">
+                        <h1>Books</h1>
+                        <div class="header-controls">
+                            <div class="view-tabs">
+                                <a th:href="@{/books(timeRange='today', categoryIds=${selectedCategoryIds}, minPrice=${minPrice}, maxPrice=${maxPrice}, q=${query})}"
+                                    th:class="${timeRange == 'today' ? 'active' : ''}">Today</a>
+                                <a th:href="@{/books(timeRange='week', categoryIds=${selectedCategoryIds}, minPrice=${minPrice}, maxPrice=${maxPrice}, q=${query})}"
+                                    th:class="${timeRange == 'week' ? 'active' : ''}">This Week</a>
+                                <a th:href="@{/books(timeRange='month', categoryIds=${selectedCategoryIds}, minPrice=${minPrice}, maxPrice=${maxPrice}, q=${query})}"
+                                    th:class="${timeRange == 'month' ? 'active' : ''}">This Month</a>
+                            </div>
+                            <div class="view-actions">
+                                <div class="view-actions">
+                                    <i class="fas fa-bars" id="btnViewList" title="List View"></i>
+                                    <i class="fas fa-th-large active" id="btnViewGrid" title="Grid View"></i>
+                                    <!-- <i class="fas fa-columns"></i> -->
+                                    <div class="sort-dropdown" onclick="toggleSortMenu()">
+                                        <i class="fas fa-sort-amount-down"></i>
+                                        <span id="currentSort">Newest</span>
+                                        <i class="fas fa-chevron-down"></i>
+
+                                        <ul class="sort-menu" id="sortMenu">
+                                            <li><a href="javascript:void(0)" onclick="applySort('newest')">Newest</a>
+                                            </li>
+                                            <li><a href="javascript:void(0)" onclick="applySort('price_asc')">Price: Low
+                                                    to
+                                                    High</a></li>
+                                            <li><a href="javascript:void(0)" onclick="applySort('price_desc')">Price:
+                                                    High
+                                                    to Low</a></li>
+                                            <li><a href="javascript:void(0)" onclick="applySort('popular')">Most
+                                                    Popular</a>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="book-grid-modern" id="bookGrid">
+
+                        <div class="book-card-modern" th:each="book : ${books}">
+                            <div class="card-image-wrapper">
+                                <a th:href="@{'/books/' + ${book.id}}">
+                                    <img th:src="${book.imageUrl}" alt="Book Cover">
+                                </a>
+
+                                <!-- Wishlist Icon -->
+                                <form th:action="@{/wishlist/add}" method="post" class="wishlist-form">
+                                    <input type="hidden" name="bookId" th:value="${book.id}">
+                                    <button type="submit" class="wishlist-btn">
+                                        <i
+                                            th:class="${wishlistIds != null and wishlistIds.contains(book.id)} ? 'fas fa-heart' : 'far fa-heart'"></i>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <div class="card-details">
+                                <h3><a th:href="@{'/books/' + ${book.id}}" th:text="${book.title}"
+                                        style="text-decoration: none; color: inherit;">Seconds</a></h3>
+                                <div class="card-meta">
+                                    <span class="genre"
+                                        th:text="${book.category != null ? book.category.name : 'Unknown'}">Thriller</span>
+                                </div>
+                                <div class="card-rating">
+                                    <i class="fas fa-star filled"></i>
+                                    <i class="fas fa-star filled"></i>
+                                    <i class="fas fa-star filled"></i>
+                                    <i class="fas fa-star filled"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+
+                                <div class="card-footer">
+                                    <div class="card-price">
+                                        <span class="current-price"
+                                            th:text="'$' + ${#numbers.formatDecimal(book.price, 0, 'COMMA', 2, 'POINT')}">$54.78</span>
+                                    </div>
+                                    <form th:action="@{/cart/add}" method="post" class="cart-form">
+                                        <input type="hidden" name="bookId" th:value="${book.id}">
+                                        <button type="submit" class="btn-add-cart-modern">
+                                            <i class="fas fa-shopping-cart"></i> Add
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+
+        <script>
+            // Sort Functions
+            function toggleSortMenu() {
+                const menu = document.getElementById('sortMenu');
+                menu.classList.toggle('active');
+            }
+
+            // Close sort menu when clicking outside
+            document.addEventListener('click', function (e) {
+                const sortDropdown = document.querySelector('.sort-dropdown');
+                if (!sortDropdown.contains(e.target)) {
+                    document.getElementById('sortMenu').classList.remove('active');
+                }
+            });
+
+            function applySort(sortValue) {
+                document.getElementById('sortInput').value = sortValue;
+                document.getElementById('filterForm').submit();
+            }
+
+            // View Mode Logic
+            document.addEventListener('DOMContentLoaded', function () {
+                const btnGrid = document.getElementById('btnViewGrid');
+                const btnList = document.getElementById('btnViewList');
+                const bookGrid = document.getElementById('bookGrid');
+
+                // Check saved preference
+                const currentView = localStorage.getItem('bookViewMode');
+                if (currentView === 'list') {
+                    enableListView();
+                }
+
+                btnGrid.addEventListener('click', function () {
+                    enableGridView();
+                });
+
+                btnList.addEventListener('click', function () {
+                    enableListView();
+                });
+
+                function enableGridView() {
+                    bookGrid.classList.remove('list-view');
+                    btnGrid.classList.add('active');
+                    btnList.classList.remove('active');
+                    localStorage.setItem('bookViewMode', 'grid');
+                }
+
+                function enableListView() {
+                    bookGrid.classList.add('list-view');
+                    btnList.classList.add('active');
+                    btnGrid.classList.remove('active');
+                    localStorage.setItem('bookViewMode', 'list');
+                }
+            });
+
+            // Re-render sort label based on current param
+            const urlParams = new URLSearchParams(window.location.search);
+            const sortParam = urlParams.get('sort');
+            const sortLabel = document.getElementById('currentSort');
+            if (sortParam) {
+                switch (sortParam) {
+                    case 'newest': sortLabel.innerText = "Newest"; break;
+                    case 'price_asc': sortLabel.innerText = "Price: Low to High"; break;
+                    case 'price_desc': sortLabel.innerText = "Price: High to Low"; break;
+                    case 'popular': sortLabel.innerText = "Most Popular"; break;
+                }
+            }
+        </script>
+
+</html>

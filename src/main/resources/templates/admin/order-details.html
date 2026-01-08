@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Order Details</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="container" style="padding: 40px 0; max-width: 900px;">
+            <div class="admin-header">
+                <h1>Order Details <span style="color: #808191; font-size: 1.5rem;"
+                        th:text="'#' + ${order.id}">#123</span></h1>
+                <span class="status-badge"
+                    th:classappend="${order.status == 'Completed'} ? 'success' : (${order.status == 'Pending'} ? 'warning' : 'danger')"
+                    th:text="${order.status}" style="font-size: 1rem; padding: 8px 16px;">Pending</span>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+                <!-- Main Info -->
+                <div class="checkout-container" style="padding: 30px; border-radius: 20px;">
+                    <h3 style="margin-bottom: 20px; font-weight: 700;">Items</h3>
+                    <table class="modern-table" style="box-shadow: none;">
+                        <thead>
+                            <tr>
+                                <th style="padding-left: 0;">Product</th>
+                                <th>Price</th>
+                                <th>Qty</th>
+                                <th style="text-align: right; padding-right: 0;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Mock Items since creating order items list in backend might take more time if not present -->
+                            <!-- Assuming order.items exists -->
+                            <tr th:each="item : ${order.items}"
+                                style="box-shadow: none; border-bottom: 1px solid #f0f0f0;">
+                                <td style="padding-left: 0;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <img th:src="${item.book.imageUrl} ?: 'https://via.placeholder.com/40x50'"
+                                            style="width: 40px; height: 50px; border-radius: 4px; object-fit: cover;">
+                                        <span th:text="${item.book.title}">Book Title</span>
+                                    </div>
+                                </td>
+                                <td th:text="'$' + ${item.book.price}">$10.00</td>
+                                <td th:text="${item.quantity}">1</td>
+                                <td th:text="'$' + ${item.book.price * item.quantity}"
+                                    style="text-align: right; padding-right: 0;">$10.00</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div style="margin-top: 30px; text-align: right; border-top: 2px solid #f0f0f0; padding-top: 20px;">
+                        <span style="font-size: 1.2rem; font-weight: 600; margin-right: 20px;">Total Amount:</span>
+                        <span style="font-size: 1.5rem; font-weight: 700; color: #6C5DD3;"
+                            th:text="'$' + ${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 2, 'POINT')}">$120.00</span>
+                    </div>
+                </div>
+
+                <!-- Sidebar Info -->
+                <div style="display: flex; flex-direction: column; gap: 20px;">
+                    <div class="checkout-container" style="padding: 30px; border-radius: 20px;">
+                        <h3 style="margin-bottom: 20px; font-weight: 700;">Customer</h3>
+                        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                            <img th:src="@{'https://ui-avatars.com/api/?background=random&color=fff&name=' + ${order.user.username}}"
+                                style="width: 50px; height: 50px; border-radius: 50%;">
+                            <div>
+                                <div th:text="${order.user.username}" style="font-weight: 600;">Username</div>
+                                <div th:text="${order.user.email}" style="font-size: 0.9rem; color: #808191;">
+                                    email@example.com</div>
+                            </div>
+                        </div>
+                        <div style="font-size: 0.9rem; color: #808191;">
+                            <div>Order Date: <span th:text="${#dates.format(order.orderDate, 'MMM dd, yyyy HH:mm')}"
+                                    style="color: #111;">Jan 01, 2024</span></div>
+                        </div>
+                    </div>
+
+                    <div class="checkout-container" style="padding: 30px; border-radius: 20px;">
+                        <h3 style="margin-bottom: 20px; font-weight: 700;">Update Status</h3>
+                        <form action="/admin/orders/update-status" method="post">
+                            <input type="hidden" name="orderId" th:value="${order.id}">
+                            <div style="margin-bottom: 15px;">
+                                <select name="status" class="form-control"
+                                    style="width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; background: white;">
+                                    <option value="Pending" th:selected="${order.status == 'Pending'}">Pending</option>
+                                    <option value="Processing" th:selected="${order.status == 'Processing'}">Processing
+                                    </option>
+                                    <option value="Shipped" th:selected="${order.status == 'Shipped'}">Shipped</option>
+                                    <option value="Completed" th:selected="${order.status == 'Completed'}">Completed
+                                    </option>
+                                    <option value="Cancelled" th:selected="${order.status == 'Cancelled'}">Cancelled
+                                    </option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn-add-new"
+                                style="width: 100%; justify-content: center; border: none; cursor: pointer;">Update
+                                Status</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <a href="/admin/orders"
+                style="display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; color: #6C5DD3; font-weight: 600; text-decoration: none;">
+                <i class="fas fa-arrow-left"></i> Back to Orders
+            </a>
+        </div>
+    </div>
+</body>
+
+</html>

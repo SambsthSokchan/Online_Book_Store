@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+    layout:decorate="~{layout}">
+
+<head>
+    <title>Your Orders</title>
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div style="max-width: 1000px; margin: 40px auto; padding: 0 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h1 style="font-size: 28px; font-weight: normal;">Your Orders</h1>
+                <div class="search-bar" style="width: 300px;">
+                    <input type="text" placeholder="Search all orders" style="width: 100%; border-radius: 4px;">
+                </div>
+            </div>
+
+            <div style="border-bottom: 1px solid #ddd; margin-bottom: 20px;">
+                <a href="/orders?filter=all"
+                    th:style="${currentFilter == 'all'} ? 'display: inline-block; padding: 10px 0; border-bottom: 3px solid #e47911; font-weight: bold; color: #111; text-decoration: none; margin-right: 20px;' : 'display: inline-block; padding: 10px 20px; color: #0066c0; text-decoration: none;'">Orders</a>
+                <a href="/orders?filter=buy_again"
+                    th:style="${currentFilter == 'buy_again'} ? 'display: inline-block; padding: 10px 0; border-bottom: 3px solid #e47911; font-weight: bold; color: #111; text-decoration: none; margin-right: 20px;' : 'display: inline-block; padding: 10px 20px; color: #0066c0; text-decoration: none;'">Buy
+                    Again</a>
+                <a href="/orders?filter=not_shipped"
+                    th:style="${currentFilter == 'not_shipped'} ? 'display: inline-block; padding: 10px 0; border-bottom: 3px solid #e47911; font-weight: bold; color: #111; text-decoration: none; margin-right: 20px;' : 'display: inline-block; padding: 10px 20px; color: #0066c0; text-decoration: none;'">Not
+                    Yet Shipped</a>
+                <a href="/orders?filter=cancelled"
+                    th:style="${currentFilter == 'cancelled'} ? 'display: inline-block; padding: 10px 0; border-bottom: 3px solid #e47911; font-weight: bold; color: #111; text-decoration: none; margin-right: 20px;' : 'display: inline-block; padding: 10px 20px; color: #0066c0; text-decoration: none;'">Cancelled
+                    Orders</a>
+            </div>
+
+            <div style="margin-top: 40px; text-align: center; color: #565959;">
+                <p th:if="${currentFilter == 'all'}">You have not placed any orders in the last 3 months.</p>
+                <p th:if="${currentFilter == 'buy_again'}">No items to buy again.</p>
+                <p th:if="${currentFilter == 'not_shipped'}">You have no open orders.</p>
+                <p th:if="${currentFilter == 'cancelled'}">You have no cancelled orders.</p>
+                <a href="/books" class="auth-btn-primary"
+                    style="display: inline-block; width: auto; padding: 0 20px; margin-top: 10px; text-decoration: none; line-height: 29px;">Start
+                    Shopping</a>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

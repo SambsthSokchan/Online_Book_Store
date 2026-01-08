@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>SBSCBook - Create Account</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* Embedding critical styles for immediate consistency with login page */
+        body.login-page {
+            font-family: 'DM Sans', sans-serif;
+            background-color: #F8F5F0;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .login-left {
+            flex: 1;
+            padding: 60px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .login-right img {
+            max-width: 80%;
+            max-height: 80%;
+            object-fit: contain;
+        }
+
+        .auth-brand-wrapper {
+            position: absolute;
+            top: 40px;
+            left: 80px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+        }
+
+        .auth-brand-wrapper .brand-logo {
+            width: 40px;
+            height: 40px;
+            background-color: #6C5DD3;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .auth-brand-wrapper .brand-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #1a1a1a;
+            font-family: 'Playfair Display', serif;
+            line-height: 1;
+        }
+
+        .auth-brand-wrapper .brand-subtitle {
+            font-size: 0.7rem;
+            color: #808191;
+            font-weight: 500;
+        }
+
+        .top-nav {
+            position: absolute;
+            top: 40px;
+            right: 80px;
+            font-size: 0.95rem;
+            color: #808191;
+        }
+
+        .btn-signup-nav {
+            background-color: #6C5DD3;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 15px;
+            transition: background 0.3s;
+        }
+
+        .btn-signup-nav:hover {
+            background-color: #5a4cb4;
+        }
+
+        .login-form-wrapper {
+            max-width: 450px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .login-title {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #252525;
+            margin-bottom: 40px;
+            text-align: center;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .custom-form-group {
+            margin-bottom: 20px;
+        }
+
+        .custom-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #555;
+            font-size: 0.9rem;
+        }
+
+        .custom-input {
+            width: 100%;
+            padding: 16px 20px;
+            background: #fff;
+            border: 1px solid #EAEAEA;
+            border-radius: 12px;
+            font-size: 1rem;
+            color: #333;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .custom-input:focus {
+            border-color: #6C5DD3;
+        }
+
+        .btn-login-custom {
+            width: 100%;
+            background-color: #6C5DD3;
+            color: white;
+            border: none;
+            padding: 18px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.3s;
+        }
+
+        .btn-login-custom:hover {
+            background-color: #5a4cb4;
+        }
+
+        .social-login {
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .social-text {
+            color: #555;
+            font-weight: 500;
+        }
+
+        .social-icons i {
+            margin: 0 10px;
+            font-size: 1.2rem;
+            color: #2F3630;
+            cursor: pointer;
+        }
+
+        @media (max-width: 900px) {
+            .login-right {
+                display: none;
+            }
+
+            .login-left {
+                padding: 40px;
+            }
+
+            .brand-text {
+                left: 40px;
+            }
+        }
+    </style>
+</head>
+
+<body class="login-page">
+
+    <a href="/" class="auth-brand-wrapper">
+        <div class="brand-logo">
+            <i class="fas fa-book-open"></i>
+        </div>
+        <div class="brand-text">
+            <span class="brand-name">SBSCBook</span>
+            <span class="brand-subtitle">Book Store Website</span>
+        </div>
+    </a>
+
+    <div class="top-nav">
+        Already have an account?
+        <a href="/login" class="btn-signup-nav">Sign In</a>
+    </div>
+
+    <div class="login-container">
+        <!-- LEFT: FORM -->
+        <div class="login-left">
+            <div class="login-form-wrapper">
+                <h1 class="login-title">Create Account</h1>
+
+                <div th:if="${error}" class="alert alert-danger"
+                    style="color: red; text-align: center; margin-bottom: 20px;">
+                    <i class="fas fa-exclamation-triangle"></i> <span th:text="${error}"></span>
+                </div>
+
+                <form th:action="@{/register}" method="post">
+                    <div class="custom-form-group">
+                        <label for="username" class="custom-label">Your Name</label>
+                        <input type="text" id="username" name="username" class="custom-input"
+                            placeholder="First and last name" required>
+                    </div>
+
+                    <div class="custom-form-group">
+                        <label for="email" class="custom-label">Email</label>
+                        <input type="email" id="email" name="email" class="custom-input"
+                            placeholder="e.g. name@example.com" required>
+                    </div>
+
+                    <div class="custom-form-group">
+                        <label for="password" class="custom-label">Password</label>
+                        <input type="password" id="password" name="password" class="custom-input"
+                            placeholder="At least 6 characters" required>
+                    </div>
+
+                    <div class="custom-form-group">
+                        <label for="passwordConfirm" class="custom-label">Re-enter Password</label>
+                        <input type="password" id="passwordConfirm" name="passwordConfirm" class="custom-input"
+                            required>
+                    </div>
+
+                    <button type="submit" class="btn-login-custom">Create Account</button>
+                </form>
+
+                <div class="social-login">
+                    <span class="social-text">Sign up with</span>
+                    <div class="social-icons">
+                        <i class="fab fa-google"></i>
+                        <i class="fab fa-facebook-f"></i>
+                        <i class="fab fa-instagram"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: ILLUSTRATION -->
+        <div class="login-right">
+            <img th:src="@{/images/login-illustration.png}" alt="Illustration">
+        </div>
+    </div>
+
+</body>
+
+</html>
